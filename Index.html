@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multiflix Rishi</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #111;
+      color: white;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #000;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      color: red;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .nav-toggle {
+      display: none;
+      font-size: 24px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-item a {
+      text-decoration: none;
+      color: white;
+      font-weight: 500;
+      position: relative;
+      padding: 5px 0;
+    }
+
+    .nav-item.active a::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      background: red;
+      border-radius: 50%;
+    }
+
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile {
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .profile i {
+      font-size: 22px;
+      color: #aaa;
+    }
+
+    .dropdown {
+      position: absolute;
+      right: 0;
+      background: #222;
+      padding: 10px;
+      border-radius: 4px;
+      top: 35px;
+      width: 150px;
+      text-align: left;
+      z-index: 1000;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+    }
+
+    .dropdown.show {
+      max-height: 500px;
+      opacity: 1;
+    }
+
+    .dropdown p {
+      margin: 8px 0;
+      cursor: pointer;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .dropdown p:hover {
+      color: red;
+    }
+
+    @media (max-width: 768px) {
+      .nav-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background: #000;
+        padding: 10px 0;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links li {
+        text-align: center;
+      }
+    }
+
+    /* HERO */
+    .hero {
+      height: 100vh;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      padding: 100px 50px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      transition: background-image 1s ease-in-out;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 600px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    .hero p {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+      color: #ccc;
+    }
+
+    .buttons button {
+      padding: 10px 20px;
+      margin-right: 10px;
+      font-size: 1rem;
+      background: white;  
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .category-section {
+      padding: 20px 30px;
+    }
+
+    .category-section h2 {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .movie-row {
+      display: flex;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      gap: 10px;
+    }
+
+    .movie-card {
+      position: relative;
+      flex: 0 0 auto;
+      transition: transform 0.3s ease;
+    }
+
+    .movie-card img {
+      width: 160px;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .movie-card:hover {
+      transform: scale(1.1);
+      z-index: 1;
+    }
+
+    .n-badge, .new-tag {
+      position: absolute;
+      background-color: red;
+      color: white;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 3px;
+    }
+
+    .n-badge {
+      top: 6px;
+      left: 6px;
+    }
+
+    .new-tag {
+      bottom: 30px;
+      right: 1px;
+    }
+
+    .movie-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .movie-row {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #000;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">MULTIFLIX</div>
+    <i class="fa fa-bars nav-toggle" onclick="toggleMenu()"></i>
+
+    <ul class="nav-links" id="nav-links">
+      <li class="nav-item active"><a href="/Index.html">Home</a></li>
+      <li class="nav-item"><a href="/tvshows.html">Series</a></li>
+      <li class="nav-item"><a href="/movie.html">Movies</a></li>
+      <li class="nav-item"><a href="/new&popular.html">New & Popular</a></li>
+      <li class="nav-item"><a href="/My.html">My List</a></li>
+    </ul>
+
+    <div class="profile" onclick="toggleProfileDropdown(event)">
+      <i class="fa-solid fa-bell"></i>
+      <i class="fa-solid fa-circle-user"></i>
+      <div class="dropdown" id="profile-dropdown">
+        <p>👤 Switch Profile</p>
+        <p>⚙️ Account</p>
+        <p>🚪 Logout</p>
+      </div>
+    </div>
+  </header>
+
+ <!-- HERO SECTION -->
+<section class="hero" id="hero">
+  <div class="hero-content">
+    <h1 id="hero-title">Stranger Things</h1>
+    <p id="hero-desc">A thrilling Multiflix original sci-fi series with dark secrets.</p>
+    <div class="buttons" id="dynamic-buttons">
+      <!-- Button will change dynamically -->
+    </div>
+  </div>
+</section>
+
+
+  <!-- EXAMPLE MOVIE SECTION -->
+  <section class="category-section">
+    <h2>Popular Series On Multiflix</h2>
+    <div class="movie-row">
+      <div class="movie-card">
+        <a href="/tvshows.html">
+         <img src="AAAABVBoNoT7w9QWAzo9aiNmsP6QkJ3a_XcqYcrqa2qeocpgq77VkOSly7NEggsC_J2zw4NoVk32SsEsiSDOlIgVXFl-rIbNbrbHhIBN.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title"> The Stranger Things</p>
+      </div>
+      <div class="movie-card">
+        <a href="/thedark.html">
+         <img src="dark-1.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">The Dark</p>
+      </div>
+      <div class="movie-card">
+        <a href="/peaky.html">
+         <img src="peakyblender.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">The Peaky Blinders</p>
+      </div>
+      <div class="movie-card">
+        <a href="/lucifer.html">
+         <img src="lucifer.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">The Lucifer</p>
+      </div>
+      <div class="movie-card">
+        <a href="/alice.html">
+         <img src="alice.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title"> The Alice</p>
+      </div>
+      <div class="movie-card">
+        <a href="/squide.html">
+         <img src="squad.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">The Squad Game</p>
+      </div>
+      <div class="movie-card">
+        <a href="13_Reasons_Why_S01E01_1080p_10Bit_HEVC_WEBRip_Hindi_NF_English_ESubs_-_MoviesHeist.Xyz.mkv.mp4">
+         <img src="why.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">Why</p>
+      </div>
+    </div>
+  </section> <section class="category-section">
+    <h2>Popular Movies On Multiflix</h2>
+    <div class="movie-row">
+      <div class="movie-card">
+        <a href="/chhava.html">
+         <img src="chhava.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">Chhaava</p>
+      </div>
+      <div class="movie-card">
+        <a href="/Bhulchuk.html">
+         <img src="bhul.avif" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">Bhul Chuk Maaf</p>
+      </div>
+      <div class="movie-card">
+        <a href="/JAAT.HTML">
+         <img src="jaat.jpg" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">Jaat</p>
+      </div>
+      <div class="movie-card">
+        <a href="/raid.html">
+         <img src="raid.avif" alt="">
+        </a>
+        <span class="n-badge">M</span>
+        <p class="movie-title">Raid 2</p>
+      </div>
+      <div class="movie-card">
+        <a href="/sayiyara.html">
+          <img src="saiyaara.webp" alt="">
+        </a>  
+        <span class="n-badge">M</span>
+        <p class="movie-title">Saiyaara</p>
+      </div>
+      <div class="movie-card">
+        <a href="/theSpider.html">
+         <img src="spiderman.jpg" alt="">
+        </a> 
+        <span class="n-badge">M</span>
+        <p class="movie-title">The Amazing Spider-man</p>
+      </div>
+      <div class="movie-card">
+        <img src="wednesday.jpg" alt="">
+        <span class="n-badge">M</span>
+        <p class="movie-title">The Wednesday</p>
+      </div>
+    </div>
+  </section> <section class="category-section">
+    <h2>My Play List</h2>
+    <div class="movie-row">
+      <div class="movie-card">
+        <a href="/harrypotter.html">
+         <img src="harry.avif" alt="">
+        </a>
+        <span class="n-badge">Watched</span>
+        <p class="movie-title">Harry Potter Chambel</p>
+      </div>
+      <div class="movie-card">
+        <a href="/Antman.html">
+         <img src="ant-man-and-the-wasp-leaving-netflix-july-2020.jpeg" alt="">
+        </a> 
+        <span class="n-badge">Watched</span>
+        <p class="movie-title">The Ant Man</p>
+      </div>
+      <div class="movie-card">
+        <a href="/open.html">
+         <img src="avengers-infinity-war3.webp" alt="">
+        </a>
+        <span class="n-badge">Watched</span>
+        <p class="movie-title">The Avenger End game</p>
+      </div>
+      <div class="movie-card">
+        <a href="/deadphool.html">
+         <img src="Deadpool-Wolverine-2-Release-Window.webp" alt="">
+        </a> 
+        <span class="n-badge">Watched</span>
+        <p class="movie-title">Deadpool-Wolverine</p>
+      </div>
+      <div class="movie-card">
+        <a href="/lucifer.html">
+         <img src="lucifer.jpg" alt="">
+        </a>
+        <span class="n-badge">Watched</span>
+        <p class="movie-title">Lucifer</p>
+      </div>
+      <div class="movie-card">
+        <a href="/panchayat.html">
+         <img src="panchayat.jpg" alt="">
+        </a> 
+        <span class="n-badge">Watched</span>
+        <p class="movie-title">Panchayat</p>
+      </div>
+      <div class="movie-card">
+        <a href="/peaky.html">
+         <img src="peakyblender.jpg" alt="">
+        </a>
+        <span class="n-badge">Watched</span>
+        <p class="movie-title">Peaky Blinders</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2025 MULTIFLIX RISHI</p>
+  </footer>
+
+  <script>
+  // Buttons ka data (icon, text, aur link)
+  const buttonsData = [
+    { icon: "fa-play", text: "Play", link: "/openindex.html" },
+    { icon: "fa-info-circle", text: "More Info", link: "/info.html" },
+    { icon: "fa-download", text: "Download", link: "/download.html" },
+    { icon: "fa-star", text: "Rate Us", link: "/rating.html" }
+  ];
+
+  let index1 = 0;
+  const buttonContainer = document.getElementById("dynamic-buttons");
+
+  function changeButton() {
+    const btn = buttonsData[index];
+    buttonContainer.innerHTML = `
+      <a href="${btn.link}">
+        <button>
+          <i class="fa ${btn.icon}"></i> ${btn.text}
+        </button>
+      </a>
+    `;
+    index = (index + 1) % buttonsData.length; // loop back
+  }
+
+  // Har 1 second me button change hoga
+  changeButton(); // pehla button turant dikh jaye
+  setInterval(changeButton, 1000);
+</script>
+
+  <!-- HERO SLIDER JS -->
+  <script>
+    const heroImages = [
+      {
+        title: "Stranger Things",
+        desc: "A thrilling Multiflix original sci-fi series with dark secrets.",
+       img: "AAAABVBoNoT7w9QWAzo9aiNmsP6QkJ3a_XcqYcrqa2qeocpgq77VkOSly7NEggsC_J2zw4NoVk32SsEsiSDOlIgVXFl-rIbNbrbHhIBN.jpg"
+      },
+      {
+        title: "Money Heist",
+        desc: "Eight thieves take hostages and lock themselves in the Royal Mint.",
+        img: "AAAAQbm_e3DQYMqYApzHilEi8qF94zu9K_GiyEvxjgvBkIQNQSa7-BkkHBIisOIdPFdIkc77oWrA-a6LV8egGCoszLt1hpQ2TJz8-IBiUVfp8qwimlu3D5Yk83WUteWY1dElPHDp3DQco9xxtM3EHutQeyAvttk.jpg"
+      },
+      {
+        title: "The Avengers",
+        desc: "All Superheroes assemble to fight the greatest threat.",
+        img: "Avengers_Endgame_International.webp"
+      }
+    ];
+
+    let index = 0;
+    const heroSection = document.getElementById("hero");
+    const heroTitle = document.getElementById("hero-title");
+    const heroDesc = document.getElementById("hero-desc");
+
+    function updateHero() {
+      const current = heroImages[index];
+      heroSection.style.backgroundImage = `url('${current.img}')`;
+      heroTitle.textContent = current.title;
+      heroDesc.textContent = current.desc;
+      index = (index + 1) % heroImages.length;
+    }
+
+    setInterval(updateHero, 4000);
+    updateHero();
+  </script>
+
+  <!-- NAVBAR JS -->
+  <script>
+    function toggleMenu() {
+      document.getElementById("nav-links").classList.toggle("open");
+    }
+
+    function toggleProfileDropdown(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById("profile-dropdown");
+      dropdown.classList.toggle("show");
+    }
+
+    document.addEventListener("click", function (e) {
+      const dropdown = document.getElementById("profile-dropdown");
+      if (
+        dropdown.classList.contains("show") &&
+        !dropdown.contains(e.target) &&
+        !e.target.closest(".profile")
+      ) {
+        dropdown.classList.remove("show");
+      }
+    });
+
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".nav-item").forEach(item => {
+      const link = item.querySelector("a");
+      if (link && link.getAttribute("href") === currentPath) {
+        document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+      }
+    });
+  </script>
+
+</body>
+</html>
